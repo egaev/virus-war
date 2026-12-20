@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Война вирусов — классическая настолка 80-х</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-turn="x">
+  <div id="app">
+    <header>
+      <h1><span class="bio">☣</span> Война вирусов</h1>
+      <p class="sub">Крестики против ноликов · ленинградская классика 80-х · поле 10×10</p>
+    </header>
+
+    <main>
+      <section class="board-zone">
+        <div class="board-frame">
+          <div class="coords coords-y" id="coordsY" aria-hidden="true"></div>
+          <div class="board-inner">
+            <div class="coords coords-x" id="coordsX" aria-hidden="true"></div>
+            <div id="board" role="grid" aria-label="Игровое поле 10 на 10"></div>
+          </div>
+
+          <div id="overlay" class="overlay hidden">
+            <div class="overlay-card">
+              <div id="overlayIcon" class="overlay-icon"></div>
+              <h2 id="overlayTitle"></h2>
+              <p id="overlayText"></p>
+              <button id="btnAgain" class="btn primary">Сыграть ещё</button>
+            </div>
+          </div>
+        </div>
+        <div id="toast" class="toast hidden" role="status"></div>
+      </section>
+
+      <aside class="panel">
+        <div class="card status-card">
+          <div id="turnChip" class="turn-chip x"></div>
+          <div id="thinking" class="thinking hidden">🤖 Компьютер думает…</div>
+          <div class="mini-row">
+            <span class="mini-label">Ходики:</span>
+            <span id="miniDots" class="mini-dots"></span>
+          </div>
+          <div id="hint" class="hint"></div>
+          <div class="counts">
+            <div class="count-row"><span class="dot x"></span> Крестики — живы: <b id="countX">0</b>, убито: <b id="deadX">0</b></div>
+            <div class="count-row"><span class="dot o"></span> Нолики — живы: <b id="countO">0</b>, убито: <b id="deadO">0</b></div>
+          </div>
+          <div class="move-num">Партия №<span id="moveNum">1</span> · ход №<span id="moveNum2">1</span></div>
+        </div>
+
+        <div class="card mode-card">
+          <div class="mode-row">
+            <label for="selMode">Режим</label>
+            <select id="selMode">
+              <option value="human" selected>Вдвоём (hotseat)</option>
+              <option value="ai">Против компьютера</option>
+              <option value="ai_vs_ai">Компьютер против компьютера</option>
+            </select>
+          </div>
+          <div class="mode-row" id="diffRowX" style="display:none">
+            <label for="selDiffX">Сложность ✕</label>
+            <select id="selDiffX">
+              <option value="easy">Лёгкий</option>
+              <option value="medium" selected>Средний</option>
+              <option value="hard">Сложный</option>
+            </select>
+          </div>
+          <div class="mode-row" id="diffRowO" style="display:none">
+            <label for="selDiffO">Сложность ◯</label>
+            <select id="selDiffO">
+              <option value="easy">Лёгкий</option>
+              <option value="medium" selected>Средний</option>
+              <option value="hard">Сложный</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="card controls-card">
+          <button id="btnStart" class="btn start hidden">▶ Старт битвы</button>
+          <button id="btnPass" class="btn">Пропустить ход</button>
+          <button id="btnUndo" class="btn">Отменить ходик</button>
+          <button id="btnNew" class="btn primary">Новая игра</button>
+          <label class="toggle"><input type="checkbox" id="chkHints" checked> Подсвечивать доступные клетки</label>
+        </div>
+
+        <div class="card log-card">
+          <h3>Журнал</h3>
+          <ul id="log"></ul>
+        </div>
+
+        <details class="card rules">
+          <summary>Правила</summary>
+          <div class="rules-text">
+            <p><b>Цель</b> — полностью уничтожить колонию противника.</p>
+            <ul>
+              <li>Поле 10×10. Крестики ✕ начинают, нолики ◯ отвечают.</li>
+              <li>Ход состоит из <b>трёх «ходиков»</b>. Каждый — либо <b>размножение</b> (поставить свой символ на доступную пустую клетку), либо <b>убийство</b> (снять живой чужой символ на доступной клетке).</li>
+              <li><b>Доступные клетки</b> — соседние (по горизонтали, вертикали, диагонали) с твоими живыми символами или с цепями убитых чужих символов, связанными с ними. Изолированное «кладбище», не связанное с живыми фишками, зону не расширяет. Мёртвая фишка закрашена в цвет той стороны, чью зону она теперь занимает: убитый крестик — синий, убитый нолик — красный.</li>
+              <li>Первый крестик ставится в левый нижний угол (<b>a1</b>), первый нолик — в правый верхний (<b>j10</b>).</li>
+              <li>Можно пропустить <b>весь</b> ход, но не его часть: либо все три ходика, либо ничего.</li>
+              <li>Если у игрока нет ни одного легального ходика — его ход пропускается автоматически. Два пропуска подряд — ничья.</li>
+            </ul>
+          </div>
+        </details>
+      </aside>
+    </main>
+
+    <footer>
+      По мотивам бумажной игры «Война вирусов» (Ленинградский университет, 1980-е).
+      Источники правил: smart-kids.su, «Логика или фортуна?» / А. Мусихин (1990).
+    </footer>
+  </div>
+
+  <script src="game.js"></script>
+  <script src="ai.js"></script>
+  <script src="ui.js"></script>
+</body>
+</html>
